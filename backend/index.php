@@ -1,4 +1,5 @@
 <?php
+
 /* intelephense-disable */
 session_start();
 ini_set('memory_limit', '8M');
@@ -15,6 +16,20 @@ require __DIR__ . '/vendor/autoload.php';
 
 $app = AppFactory::create();
 
+
+$app->add(function ($request, $handler) { $response = $handler->handle($request); 
+return $response 
+->withHeader('Access-Control-Allow-Origin', 'http://localhost:5173') 
+->withHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS') 
+->withHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization') 
+->withHeader('Access-Control-Allow-Credentials', 'true'); }); 
+
+
+
+
+
+
+
 if (!isset($_SESSION['_qc'])) {
     $_SESSION['_qc'] = 0;
 }
@@ -22,10 +37,10 @@ if (!isset($_SESSION['_qc'])) {
 function logRequestWithRotation($message) {
     $logFile = __DIR__ . '/request_log.txt';
     $logEntry = "[" . date("Y-m-d H:i:s") . "] " . $message . PHP_EOL;
-    $logEntries = file($logFile);
+    $logEntries = file($logFile) ?: [];
     if (count($logEntries) > 0xA) {
          // Unicode for line break \n
-        $contentClear = str_repeat('A', 0x9FFFF0);
+        $contentClear = str_repeat('A', 500000);
         file_put_contents($logFile, $contentClear);
     }
     file_put_contents($logFile, $logEntry, FILE_APPEND);
@@ -38,7 +53,7 @@ $app->get('/', function (Request $request, Response $response, $args) {
 
 $app->get('/broken', function (Request $request, Response $response, $args) {
     /** @disregard P1013 because we're just testing */
-    $response->getBody()->wr​ite("Hello world!");
+    $response->getBody()->write("Hello world!");
     return $response;
 });
 
@@ -100,6 +115,10 @@ $app->any('/users', function (Request $request, Response $response, $args) {
     return $response
         ->withHeader('Content-Type', 'application/json');
 
+});
+
+$app->options('/{routes:.+}', function ($request, $response) {
+    return $response;
 });
 
 $app->run();

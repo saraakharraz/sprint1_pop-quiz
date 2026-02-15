@@ -7,9 +7,8 @@ export const Route = createLazyFileRoute('/users')({
 
 function Fetch() {
   useEffect(() => {
-    fetch(`${import.meta.env.VITE_API_URL}/users`, {
-      method: "POST",
-    })
+    fetch(`${import.meta.env.VITE_API_URL}/users`
+    )
     .then(response => response.json())
     .then(data => console.log(data))
   },[])

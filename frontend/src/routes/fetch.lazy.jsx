@@ -7,7 +7,13 @@ export const Route = createLazyFileRoute('/fetch')({
 
 function Fetch() {
   useEffect(() => {
-    fetch(`${import.meta.env.VITE_API_URL}/fetch`)
+	const auth = btoa('username:password');
+        
+        fetch(`${import.meta.env.VITE_API_URL}/fetch`, {
+            headers: {
+                'Authorization': `Basic ${auth}`
+            }
+        })
     .then(response => response.json())
     .then(data => console.log(data))
   },[])
